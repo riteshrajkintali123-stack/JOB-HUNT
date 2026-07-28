@@ -133,7 +133,34 @@ export async function saveSharedSettingsRemote(
   if (error) throw error;
 }
 
-/** Replaces everything on the server (used by first-time migration and import). */
+/**
+ * Uploads rows the cloud is missing (used by the hydration merge so data
+ * created while offline / before the tables existed is never lost).
+ */
+export async function uploadMissingRemote(
+  jobs: Job[],
+  activity: Activity[],
+  shared: SharedSettings | null
+): Promise<void> {
+  const supabase = getSupabase();
+  if (!supabase) return;
+
+  if (jobs.length > 0) {
+    const { error } = await supabase
+      .from("jobs")
+      .upsert(jobs.map((job) => ({ id: job.id, data: job })));
+    if (error) throw error;
+  }
+  if (activity.length > 0) {
+    const { error } = await supabase
+      .from("activity")
+      .upsert(activity.map((entry) => ({ id: entry.id, data: entry })));
+    if (error) throw error;
+  }
+  if (shared) await saveSharedSettingsRemote(shared);
+}
+
+/** Replaces everything on the server (used by backup import). */
 export async function replaceAllRemote(
   jobs: Job[],
   activity: Activity[],

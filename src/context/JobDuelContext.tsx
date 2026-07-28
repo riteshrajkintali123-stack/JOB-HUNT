@@ -33,6 +33,7 @@ import {
   replaceAllRemote,
   saveSharedSettingsRemote,
   subscribeRealtime,
+  uploadMissingRemote,
   upsertJobRemote,
 } from "@/lib/supabase";
 import { isAppliedStatus } from "@/lib/calculations";
@@ -108,8 +109,9 @@ export function JobDuelProvider({ children }: { children: ReactNode }) {
     setHydrated(true);
   }, []);
 
-  // After hydration, pull from Supabase (cloud wins). If the cloud is empty
-  // but this browser has data, migrate it up so nothing is lost.
+  // After hydration, merge with Supabase: cloud rows win for shared ids, but
+  // anything that only exists in this browser (e.g. added while offline or
+  // before the cloud tables existed) is kept and uploaded so it's never lost.
   useEffect(() => {
     if (!hydrated || !isSupabaseConfigured) return;
     let cancelled = false;
@@ -119,23 +121,48 @@ export function JobDuelProvider({ children }: { children: ReactNode }) {
         const remote = await fetchRemoteData();
         if (cancelled) return;
 
-        if (remote.isEmpty) {
-          const localJobs = getJobs();
-          const localActivity = getActivity();
-          const localSettings = getSettings();
-          if (localJobs.length > 0 || localActivity.length > 0) {
-            await replaceAllRemote(localJobs, localActivity, {
-              playerNames: localSettings.playerNames,
-              weeklyTarget: localSettings.weeklyTarget,
-            });
-          }
-        } else {
-          setJobs(remote.jobs);
-          setActivity(remote.activity);
-          if (remote.sharedSettings) {
-            const shared = remote.sharedSettings;
-            setSettings((prev) => ({ ...prev, ...shared }));
-          }
+        const localJobs = getJobs();
+        const localActivity = getActivity();
+        const localSettings = getSettings();
+
+        const remoteJobIds = new Set(remote.jobs.map((j) => j.id));
+        const missingJobs = localJobs.filter((j) => !remoteJobIds.has(j.id));
+        const remoteActivityIds = new Set(remote.activity.map((e) => e.id));
+        const missingActivity = localActivity.filter(
+          (e) => !remoteActivityIds.has(e.id)
+        );
+
+        const mergedJobs = [...remote.jobs, ...missingJobs].sort((a, b) =>
+          b.dateAdded.localeCompare(a.dateAdded)
+        );
+        const mergedActivity = [...remote.activity, ...missingActivity]
+          .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
+          .slice(0, 300);
+
+        setJobs(mergedJobs);
+        setActivity(mergedActivity);
+        if (remote.sharedSettings) {
+          const shared = remote.sharedSettings;
+          setSettings((prev) => ({ ...prev, ...shared }));
+        }
+
+        // Push whatever the cloud was missing (also creates the settings row
+        // on first-time setup).
+        if (
+          missingJobs.length > 0 ||
+          missingActivity.length > 0 ||
+          !remote.sharedSettings
+        ) {
+          await uploadMissingRemote(
+            missingJobs,
+            missingActivity,
+            remote.sharedSettings
+              ? null
+              : {
+                  playerNames: localSettings.playerNames,
+                  weeklyTarget: localSettings.weeklyTarget,
+                }
+          );
         }
         if (!cancelled) setSyncStatus("online");
       } catch (error) {
