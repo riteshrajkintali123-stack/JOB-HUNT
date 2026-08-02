@@ -2,15 +2,13 @@
 
 import type { ReactNode } from "react";
 import { SidebarNav, BottomNav } from "./Navigation";
-import LockScreen from "./LockScreen";
 import { JobDuelProvider } from "@/context/JobDuelContext";
 import { ToastProvider } from "@/context/ToastContext";
 
-/** Client shell: password lock + providers + responsive navigation around every page. */
+/** Client shell: providers + responsive navigation around every page. */
 export default function AppShell({ children }: { children: ReactNode }) {
   return (
-    <LockScreen>
-      <ToastProvider>
+    <ToastProvider>
       <JobDuelProvider>
         <div className="min-h-dvh bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
           <SidebarNav />
@@ -27,7 +25,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <BottomNav />
         </div>
       </JobDuelProvider>
-      </ToastProvider>
-    </LockScreen>
+    </ToastProvider>
   );
 }
