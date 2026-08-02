@@ -4,13 +4,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import Modal from "@/components/ui/Modal";
 import {
   APPLICATION_STATUSES,
-  JOB_TYPES,
-  WORK_MODES,
   type ApplicationStatus,
   type Job,
-  type JobType,
   type PlayerId,
-  type WorkMode,
 } from "@/types/job";
 import type { JobInput } from "@/context/JobDuelContext";
 import { useJobDuel } from "@/context/JobDuelContext";
@@ -28,8 +24,8 @@ interface FormState {
   companyName: string;
   jobRole: string;
   location: string;
-  jobType: JobType;
-  workMode: WorkMode;
+  jobType: Job["jobType"];
+  workMode: Job["workMode"];
   applyLink: string;
   datePosted: string;
   deadline: string;
@@ -129,7 +125,6 @@ export default function JobForm({ open, job, onClose, onSubmit }: JobFormProps) 
     const nextErrors: Record<string, string> = {};
 
     if (!form.companyName.trim()) nextErrors.companyName = "Company name is required.";
-    if (!form.jobRole.trim()) nextErrors.jobRole = "Job role is required.";
 
     const normalizedLink = normalizeUrl(form.applyLink);
     if (normalizedLink === null) nextErrors.applyLink = "Enter a valid URL (e.g. https://example.com/job).";
@@ -183,72 +178,6 @@ export default function JobForm({ open, job, onClose, onSubmit }: JobFormProps) 
               <p role="alert" className="mt-1 text-xs text-red-600">{errors.companyName}</p>
             )}
           </div>
-          <div>
-            <label htmlFor="jobRole" className={labelClass}>
-              Job Role <span className="text-red-500">*</span>
-            </label>
-            <input
-              id="jobRole"
-              type="text"
-              value={form.jobRole}
-              onChange={(e) => set("jobRole", e.target.value)}
-              className={inputClass}
-              placeholder="e.g. Associate Software Engineer"
-              aria-invalid={!!errors.jobRole}
-              required
-            />
-            {errors.jobRole && (
-              <p role="alert" className="mt-1 text-xs text-red-600">{errors.jobRole}</p>
-            )}
-          </div>
-          <div>
-            <label htmlFor="location" className={labelClass}>Location</label>
-            <input
-              id="location"
-              type="text"
-              value={form.location}
-              onChange={(e) => set("location", e.target.value)}
-              className={inputClass}
-              placeholder="e.g. Bengaluru"
-            />
-          </div>
-          <div>
-            <label htmlFor="salary" className={labelClass}>Salary</label>
-            <input
-              id="salary"
-              type="text"
-              value={form.salary}
-              onChange={(e) => set("salary", e.target.value)}
-              className={inputClass}
-              placeholder="e.g. ₹6-8 LPA"
-            />
-          </div>
-          <div>
-            <label htmlFor="jobType" className={labelClass}>Job Type</label>
-            <select
-              id="jobType"
-              value={form.jobType}
-              onChange={(e) => set("jobType", e.target.value as JobType)}
-              className={inputClass}
-            >
-              {JOB_TYPES.map((t) => (
-                <option key={t} value={t}>{t}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="workMode" className={labelClass}>Work Mode</label>
-            <select
-              id="workMode"
-              value={form.workMode}
-              onChange={(e) => set("workMode", e.target.value as WorkMode)}
-              className={inputClass}
-            >
-              {WORK_MODES.map((m) => (
-                <option key={m} value={m}>{m}</option>
-              ))}
-            </select>
-          </div>
           <div className="sm:col-span-2">
             <label htmlFor="applyLink" className={labelClass}>Apply Link</label>
             <input
@@ -263,26 +192,6 @@ export default function JobForm({ open, job, onClose, onSubmit }: JobFormProps) 
             {errors.applyLink && (
               <p role="alert" className="mt-1 text-xs text-red-600">{errors.applyLink}</p>
             )}
-          </div>
-          <div>
-            <label htmlFor="datePosted" className={labelClass}>Date Posted</label>
-            <input
-              id="datePosted"
-              type="date"
-              value={form.datePosted}
-              onChange={(e) => set("datePosted", e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="deadline" className={labelClass}>Deadline</label>
-            <input
-              id="deadline"
-              type="date"
-              value={form.deadline}
-              onChange={(e) => set("deadline", e.target.value)}
-              className={inputClass}
-            />
           </div>
           <div>
             <label htmlFor="addedBy" className={labelClass}>
@@ -330,16 +239,6 @@ export default function JobForm({ open, job, onClose, onSubmit }: JobFormProps) 
                 ))}
               </select>
             </div>
-          </div>
-          <div className="sm:col-span-2">
-            <label htmlFor="notes" className={labelClass}>Notes</label>
-            <textarea
-              id="notes"
-              value={form.notes}
-              onChange={(e) => set("notes", e.target.value)}
-              className={`${inputClass} min-h-20 resize-y`}
-              placeholder="Referral contact, prep notes, etc."
-            />
           </div>
         </div>
 
