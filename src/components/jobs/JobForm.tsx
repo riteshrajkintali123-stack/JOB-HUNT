@@ -193,21 +193,6 @@ export default function JobForm({ open, job, onClose, onSubmit }: JobFormProps) 
               <p role="alert" className="mt-1 text-xs text-red-600">{errors.applyLink}</p>
             )}
           </div>
-          <div>
-            <label htmlFor="addedBy" className={labelClass}>
-              Added By <span className="text-red-500">*</span>
-            </label>
-            <select
-              id="addedBy"
-              value={form.addedBy}
-              onChange={(e) => set("addedBy", e.target.value as PlayerId)}
-              className={inputClass}
-              required
-            >
-              <option value="player1">{playerName("player1")}</option>
-              <option value="player2">{playerName("player2")}</option>
-            </select>
-          </div>
           <div className="sm:col-span-2 grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="player1Status" className={labelClass}>
