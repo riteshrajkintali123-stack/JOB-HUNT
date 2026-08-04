@@ -125,6 +125,7 @@ export default function JobForm({ open, job, onClose, onSubmit }: JobFormProps) 
     const nextErrors: Record<string, string> = {};
 
     if (!form.companyName.trim()) nextErrors.companyName = "Company name is required.";
+    if (!form.jobRole.trim()) nextErrors.jobRole = "Job role is required.";
 
     const normalizedLink = normalizeUrl(form.applyLink);
     if (normalizedLink === null) nextErrors.applyLink = "Enter a valid URL (e.g. https://example.com/job).";
@@ -160,6 +161,7 @@ export default function JobForm({ open, job, onClose, onSubmit }: JobFormProps) 
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
+          {/* Company Name */}
           <div>
             <label htmlFor="companyName" className={labelClass}>
               Company Name <span className="text-red-500">*</span>
@@ -178,6 +180,110 @@ export default function JobForm({ open, job, onClose, onSubmit }: JobFormProps) 
               <p role="alert" className="mt-1 text-xs text-red-600">{errors.companyName}</p>
             )}
           </div>
+
+          {/* Job Role */}
+          <div>
+            <label htmlFor="jobRole" className={labelClass}>
+              Job Role <span className="text-red-500">*</span>
+            </label>
+            <input
+              id="jobRole"
+              type="text"
+              value={form.jobRole}
+              onChange={(e) => set("jobRole", e.target.value)}
+              className={inputClass}
+              placeholder="e.g. Software Engineer"
+              aria-invalid={!!errors.jobRole}
+              required
+            />
+            {errors.jobRole && (
+              <p role="alert" className="mt-1 text-xs text-red-600">{errors.jobRole}</p>
+            )}
+          </div>
+
+          {/* Location */}
+          <div>
+            <label htmlFor="location" className={labelClass}>Location</label>
+            <input
+              id="location"
+              type="text"
+              value={form.location}
+              onChange={(e) => set("location", e.target.value)}
+              className={inputClass}
+              placeholder="e.g. Bangalore, Remote"
+            />
+          </div>
+
+          {/* Salary */}
+          <div>
+            <label htmlFor="salary" className={labelClass}>Salary / Package</label>
+            <input
+              id="salary"
+              type="text"
+              value={form.salary}
+              onChange={(e) => set("salary", e.target.value)}
+              className={inputClass}
+              placeholder="e.g. 12 LPA"
+            />
+          </div>
+
+          {/* Job Type */}
+          <div>
+            <label htmlFor="jobType" className={labelClass}>Job Type</label>
+            <select
+              id="jobType"
+              value={form.jobType}
+              onChange={(e) => set("jobType", e.target.value as Job["jobType"])}
+              className={inputClass}
+            >
+              <option>Full Time</option>
+              <option>Part Time</option>
+              <option>Internship</option>
+              <option>Contract</option>
+              <option>Freelance</option>
+            </select>
+          </div>
+
+          {/* Work Mode */}
+          <div>
+            <label htmlFor="workMode" className={labelClass}>Work Mode</label>
+            <select
+              id="workMode"
+              value={form.workMode}
+              onChange={(e) => set("workMode", e.target.value as Job["workMode"])}
+              className={inputClass}
+            >
+              <option>On-site</option>
+              <option>Remote</option>
+              <option>Hybrid</option>
+            </select>
+          </div>
+
+          {/* Date Posted */}
+          <div>
+            <label htmlFor="datePosted" className={labelClass}>Date Posted</label>
+            <input
+              id="datePosted"
+              type="date"
+              value={form.datePosted}
+              onChange={(e) => set("datePosted", e.target.value)}
+              className={inputClass}
+            />
+          </div>
+
+          {/* Deadline */}
+          <div>
+            <label htmlFor="deadline" className={labelClass}>Application Deadline</label>
+            <input
+              id="deadline"
+              type="date"
+              value={form.deadline}
+              onChange={(e) => set("deadline", e.target.value)}
+              className={inputClass}
+            />
+          </div>
+
+          {/* Apply Link */}
           <div className="sm:col-span-2">
             <label htmlFor="applyLink" className={labelClass}>Apply Link</label>
             <input
@@ -193,6 +299,35 @@ export default function JobForm({ open, job, onClose, onSubmit }: JobFormProps) 
               <p role="alert" className="mt-1 text-xs text-red-600">{errors.applyLink}</p>
             )}
           </div>
+
+          {/* Notes */}
+          <div className="sm:col-span-2">
+            <label htmlFor="notes" className={labelClass}>Notes</label>
+            <textarea
+              id="notes"
+              value={form.notes}
+              onChange={(e) => set("notes", e.target.value)}
+              className={inputClass}
+              placeholder="Any additional notes..."
+              rows={2}
+            />
+          </div>
+
+          {/* Added By */}
+          <div className="sm:col-span-2">
+            <label htmlFor="addedBy" className={labelClass}>Added By</label>
+            <select
+              id="addedBy"
+              value={form.addedBy}
+              onChange={(e) => set("addedBy", e.target.value as PlayerId)}
+              className={inputClass}
+            >
+              <option value="player1">{playerName("player1")}</option>
+              <option value="player2">{playerName("player2")}</option>
+            </select>
+          </div>
+
+          {/* Player statuses */}
           <div className="sm:col-span-2 grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="player1Status" className={labelClass}>
