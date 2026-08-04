@@ -102,14 +102,15 @@ function sanitizeApplication(value: unknown): PlayerApplication {
 export function sanitizeJob(value: unknown): Job | null {
   if (!isRecord(value)) return null;
   const companyName = asString(value.companyName).trim();
-  const jobRole = asString(value.jobRole).trim();
-  if (!companyName || !jobRole) return null;
+  // Only companyName is required — jobRole defaults to empty string so old jobs
+  // (saved before the jobRole field existed in the form) are not silently dropped.
+  if (!companyName) return null;
 
   const applications = isRecord(value.applications) ? value.applications : {};
   return {
     id: asString(value.id) || generateId(),
     companyName,
-    jobRole,
+    jobRole: asString(value.jobRole).trim(),
     location: asString(value.location),
     jobType: asJobType(value.jobType),
     workMode: asWorkMode(value.workMode),
