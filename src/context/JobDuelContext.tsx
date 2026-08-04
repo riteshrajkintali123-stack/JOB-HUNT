@@ -229,11 +229,12 @@ export function JobDuelProvider({ children }: { children: ReactNode }) {
     (
       type: ActivityType,
       player: PlayerId,
-      job: Pick<Job, "companyName" | "jobRole">,
+      job: Pick<Job, "id" | "companyName" | "jobRole">,
       status?: ApplicationStatus
     ) => {
       const entry: Activity = {
         id: generateId(),
+        jobId: job.id,
         type,
         player,
         companyName: job.companyName,
@@ -245,6 +246,37 @@ export function JobDuelProvider({ children }: { children: ReactNode }) {
       pushRemote(() => insertActivityRemote(entry));
     },
     [pushRemote]
+  );
+
+  const updateActivitySnapshots = useCallback(
+    (id: string, previous: Pick<Job, "companyName" | "jobRole">, next: Pick<Job, "companyName" | "jobRole">) => {
+      const affected = activity
+        .filter(
+          (entry) =>
+            entry.type !== "job_deleted" &&
+            (entry.jobId === id ||
+              (!entry.jobId &&
+                entry.companyName === previous.companyName &&
+                entry.jobRole === previous.jobRole))
+        )
+        .map((entry) => ({
+          ...entry,
+          jobId: id,
+          companyName: next.companyName,
+          jobRole: next.jobRole,
+        }));
+
+      if (affected.length === 0) return;
+
+      const affectedById = new Map(affected.map((entry) => [entry.id, entry]));
+      setActivity((prev) =>
+        prev.map((entry) => affectedById.get(entry.id) ?? entry)
+      );
+      affected.forEach((entry) =>
+        pushRemote(() => insertActivityRemote(entry))
+      );
+    },
+    [activity, pushRemote]
   );
 
   const addJob = useCallback(
@@ -281,9 +313,10 @@ export function JobDuelProvider({ children }: { children: ReactNode }) {
       const updated: Job = { ...existing, ...input, applications, id };
       setJobs((prev) => prev.map((j) => (j.id === id ? updated : j)));
       pushRemote(() => upsertJobRemote(updated));
+      updateActivitySnapshots(id, existing, updated);
       logActivity("job_edited", input.addedBy, updated);
     },
-    [jobs, logActivity, pushRemote]
+    [jobs, logActivity, pushRemote, updateActivitySnapshots]
   );
 
   const deleteJob = useCallback(

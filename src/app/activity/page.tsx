@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useJobDuel } from "@/context/JobDuelContext";
 import type { Activity, ActivityType } from "@/types/activity";
+import type { Job } from "@/types/job";
 import { formatRelativeTime } from "@/lib/dates";
 import EmptyState from "@/components/ui/EmptyState";
 
@@ -54,6 +55,17 @@ function describe(entry: Activity, name: string): string {
   }
 }
 
+function currentEntry(entry: Activity, jobs: Job[]): Activity {
+  if (!entry.jobId || entry.type === "job_deleted") return entry;
+  const job = jobs.find((item) => item.id === entry.jobId);
+  if (!job) return entry;
+  return {
+    ...entry,
+    companyName: job.companyName,
+    jobRole: job.jobRole,
+  };
+}
+
 function ActivitySkeleton() {
   return (
     <div className="animate-pulse space-y-3" aria-hidden="true">
@@ -66,7 +78,7 @@ function ActivitySkeleton() {
 }
 
 export default function ActivityPage() {
-  const { hydrated, activity, playerName } = useJobDuel();
+  const { hydrated, activity, jobs, playerName } = useJobDuel();
 
   if (!hydrated) return <ActivitySkeleton />;
 
@@ -90,6 +102,7 @@ export default function ActivityPage() {
       ) : (
         <ol className="space-y-2">
           {activity.map((entry) => {
+            const displayEntry = currentEntry(entry, jobs);
             const meta = TYPE_META[entry.type];
             const Icon = meta.icon;
             return (
@@ -102,11 +115,11 @@ export default function ActivityPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
-                    {describe(entry, playerName(entry.player))}
+                    {describe(displayEntry, playerName(displayEntry.player))}
                   </p>
-                  {entry.jobRole && (
+                  {displayEntry.jobRole && (
                     <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                      {entry.jobRole}
+                      {displayEntry.jobRole}
                     </p>
                   )}
                 </div>

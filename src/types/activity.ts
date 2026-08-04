@@ -8,6 +8,8 @@ export type ActivityType =
 
 export interface Activity {
   id: string;
+  /** Job this activity belongs to. Older saved entries may not have this. */
+  jobId?: string;
   type: ActivityType;
   /** Player who performed the action (for status changes, whose status changed). */
   player: PlayerId;

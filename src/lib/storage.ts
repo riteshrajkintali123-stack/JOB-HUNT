@@ -149,6 +149,7 @@ export function sanitizeActivity(value: unknown): Activity[] {
     if (!ACTIVITY_TYPES.includes(item.type as ActivityType)) continue;
     entries.push({
       id: asString(item.id) || generateId(),
+      jobId: asString(item.jobId) || undefined,
       type: item.type as ActivityType,
       player: asPlayerId(item.player),
       companyName: asString(item.companyName),
